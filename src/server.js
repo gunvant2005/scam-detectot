@@ -22,8 +22,25 @@ import { createLogger } from './utils/logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
-const REAL_PUBLIC_DIR = fs.realpathSync(PUBLIC_DIR);
+
+function resolvePublicDir() {
+  const candidates = [
+    path.resolve(__dirname, '..', 'public'),
+    path.resolve(process.cwd(), 'public')
+  ];
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate)) {
+        return fs.realpathSync(candidate);
+      }
+    } catch {
+      // Ignore inaccessible candidate directories and try fallback.
+    }
+  }
+  return null;
+}
+
+const REAL_PUBLIC_DIR = resolvePublicDir();
 
 const MIME_TYPES = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -104,6 +121,10 @@ function enforceCorsAndOrigin(req, res, method, config) {
 }
 
 function resolveStaticPath(requestPathname) {
+  if (!REAL_PUBLIC_DIR) {
+    return null;
+  }
+
   let decodedPath;
   try {
     decodedPath = decodeURIComponent(requestPathname);
@@ -167,14 +188,15 @@ function handleReadyRoute(res, method, configValidation) {
   }
 
   const indexExists = Boolean(resolveStaticPath('/'));
+  const cdnManagedStatic = process.env.VERCEL === '1';
   const configOk = configValidation.valid;
-  const ready = indexExists && configOk;
+  const ready = (indexExists || cdnManagedStatic) && configOk;
 
   sendJson(res, ready ? 200 : 503, {
     ready,
     checks: {
       config: configOk ? 'ok' : 'invalid',
-      staticAssets: indexExists ? 'ok' : 'missing',
+      staticAssets: indexExists ? 'ok' : cdnManagedStatic ? 'cdn' : 'missing',
       localEngine: 'ok'
     }
   });
@@ -447,11 +469,11 @@ function handleStaticRoute(res, method, pathname) {
 }
 
 /**
- * Creates ScamShield's configured Node.js HTTP server.
+ * Creates ScamShield's Node.js HTTP request listener without binding a TCP socket.
  * @param {object} [options]
- * @returns {http.Server}
+ * @returns {(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => Promise<void>}
  */
-export function createAppServer({
+export function createRequestHandler({
   config = getConfig(),
   configValidation = validateEnvConfig(),
   rateLimiter = createRateLimiter({
@@ -470,8 +492,7 @@ export function createAppServer({
   logger = createLogger({ silent: Boolean(process.env.NODE_TEST_CONTEXT) }),
   onFeedback = null
 } = {}) {
-  // Local HTTP server; terminate TLS (HTTPS) at a reverse proxy in production deployments.
-  const server = http.createServer(async (req, res) => {
+  return async function handleRequest(req, res) {
     const method = req.method || 'GET';
     const rawUrl = req.url || '/';
 
@@ -562,11 +583,38 @@ export function createAppServer({
 
     applySecurityHeaders(res, false);
     handleStaticRoute(res, method, pathname);
-  });
+  };
+}
 
+/**
+ * Creates ScamShield's configured Node.js HTTP server.
+ * @param {object} [options]
+ * @returns {http.Server}
+ */
+export function createAppServer(options = {}) {
+  // Local HTTP server; terminate TLS (HTTPS) at a reverse proxy in production deployments.
+  const server = http.createServer(createRequestHandler(options));
   server.requestTimeout = 15_000;
   server.headersTimeout = 10_000;
   return server;
+}
+
+let cachedDefaultHandler = null;
+
+/**
+ * Default HTTP request handler entrypoint for Vercel and serverless Node runtimes.
+ * Lazily initializes configuration and middleware without calling .listen() on import.
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @returns {Promise<void>}
+ */
+export default async function vercelHandler(req, res) {
+  if (!cachedDefaultHandler) {
+    cachedDefaultHandler = createRequestHandler({
+      logger: createLogger({ silent: Boolean(process.env.NODE_TEST_CONTEXT) })
+    });
+  }
+  return cachedDefaultHandler(req, res);
 }
 
 const isMainModule =

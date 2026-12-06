@@ -41,10 +41,18 @@ export class InMemoryRateLimitStore {
 
 /**
  * Derives a client identifier safely without trusting spoofable forwarding headers
- * unless TRUST_PROXY=true is explicitly set by the deployment operator.
+ * unless TRUST_PROXY=true (or running behind Vercel's sanitized edge proxy).
+ * @param {import('node:http').IncomingMessage} req
+ * @returns {string}
  */
 export function getClientIdentifier(req) {
-  if (process.env.TRUST_PROXY === 'true') {
+  if (process.env.TRUST_PROXY === 'true' || process.env.VERCEL === '1') {
+    const vercelIp = String(req.headers['x-vercel-forwarded-for'] || '')
+      .split(',')[0]
+      .trim();
+    if (vercelIp) {
+      return vercelIp;
+    }
     const forwarded = String(req.headers['x-forwarded-for'] || '')
       .split(',')[0]
       .trim();

@@ -8,6 +8,11 @@ npm ci --omit=dev
 npm start
 ```
 
+### Vercel Serverless Deployment
+ScamShield includes [`vercel.json`](vercel.json) and exports a lazy `default` request handler in [`src/server.js`](src/server.js) (`export default handler`), allowing zero-config deployment on Vercel without binding a port at module load.
+- Static assets under `public/` are included cleanly and receive CSP + anti-clickjacking headers on CDN responses.
+- Configure any optional secrets (`OPENAI_API_KEY`, `URL_REPUTATION_PROVIDER`, `URL_REPUTATION_API_KEY`, `METRICS_TOKEN`, `ALLOWED_ORIGINS`) in **Vercel Project Settings -> Environment Variables**.
+
 ### Docker Container
 ```bash
 docker build -t scamshield:1.0.0 .

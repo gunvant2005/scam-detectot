@@ -1,10 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { Writable } from 'node:stream';
-import { createAppServer } from '../../src/server.js';
+import defaultHandler, { createAppServer } from '../../src/server.js';
 import { validateEnvConfig } from '../../src/config.js';
 import { createLogger } from '../../src/utils/logger.js';
-import { createRateLimiter, InMemoryRateLimitStore } from '../../src/middleware/rateLimiter.js';
+import {
+  createRateLimiter,
+  getClientIdentifier,
+  InMemoryRateLimitStore
+} from '../../src/middleware/rateLimiter.js';
 
 async function startTestServer(options = {}) {
   const server = createAppServer(options);
@@ -353,6 +358,50 @@ test('enforces strict CORS and cross-origin CSRF protections on API routes', asy
     assert.equal(sameOriginPost.status, 200);
     assert.equal(sameOriginPost.headers.get('access-control-allow-origin'), baseUrl);
   } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('default serverless handler entrypoint serves UI, health/ready, and assess routes cleanly', async () => {
+  const prevVercel = process.env.VERCEL;
+  process.env.VERCEL = '1';
+  const server = http.createServer((req, res) => defaultHandler(req, res));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  try {
+    const homeRes = await fetch(`${baseUrl}/`);
+    assert.equal(homeRes.status, 200);
+    assert.match(homeRes.headers.get('content-type') || '', /text\/html/i);
+    assert.ok(homeRes.headers.get('content-security-policy'));
+
+    const readyRes = await fetch(`${baseUrl}/api/ready`);
+    assert.equal(readyRes.status, 200);
+    const readyBody = await readyRes.json();
+    assert.equal(readyBody.ready, true);
+
+    const assessRes = await fetch(`${baseUrl}/api/assess`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        inputType: 'message',
+        content:
+          'Chase Security Alert: Your account will be suspended. Share your OTP code immediately at https://chase-verify-login.xyz/auth'
+      })
+    });
+    assert.equal(assessRes.status, 200);
+    const body = await assessRes.json();
+    assert.equal(body.category, 'High risk');
+
+    const forwardedIp = getClientIdentifier({
+      headers: { 'x-vercel-forwarded-for': '203.0.113.10, 10.0.0.1' },
+      socket: { remoteAddress: '127.0.0.1' }
+    });
+    assert.equal(forwardedIp, '203.0.113.10');
+  } finally {
+    if (prevVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prevVercel;
     await new Promise((resolve) => server.close(resolve));
   }
 });
