@@ -1,0 +1,240 @@
+[
+  {
+    "id": "phish-01",
+    "category": "phishing",
+    "inputType": "email",
+    "expectedRisky": true,
+    "content": "Microsoft Support Security Alert: Unusual sign-in detected on your account. Verify your password and 2FA code within 24 hours at https://micros0ft-login-check.xyz/auth to avoid suspension."
+  },
+  {
+    "id": "phish-02",
+    "category": "phishing",
+    "inputType": "url",
+    "expectedRisky": true,
+    "content": "https://paypal.com@evil-verify-session.top/signin"
+  },
+  {
+    "id": "phish-03",
+    "category": "phishing",
+    "inputType": "url",
+    "expectedRisky": true,
+    "content": "https://xn--pple-43d.com/account/verify-password"
+  },
+  {
+    "id": "phish-04",
+    "category": "phishing",
+    "inputType": "url",
+    "expectedRisky": true,
+    "content": "http://198.51.100.42:8443/webscr/login"
+  },
+  {
+    "id": "deliv-01",
+    "category": "fake_delivery",
+    "inputType": "message",
+    "expectedRisky": true,
+    "content": "USPS Package Hold: Your parcel cannot be delivered due to incomplete address. Pay a $2.99 redelivery fee and confirm your card CVV at https://usps-redeliver-track.top/confirm"
+  },
+  {
+    "id": "deliv-02",
+    "category": "fake_delivery",
+    "inputType": "message",
+    "expectedRisky": true,
+    "content": "DHL Customs Clearance Notice: Final warning—your shipment expires tonight. Pay a $45 customs fee immediately at https://dhl.parcel-clearance-verify.xyz/pay"
+  },
+  {
+    "id": "deliv-03",
+    "category": "fake_delivery",
+    "inputType": "message",
+    "expectedRisky": true,
+    "content": "FedEx Delivery Attempt Failed: Click to pay the reschedule fee within 12 hours at https://fedex-track-reschedule.click/billing"
+  },
+  {
+    "id": "deliv-04",
+    "category": "fake_delivery",
+    "inputType": "message",
+    "expectedRisky": true,
+    "content": "UPS Alert: Urgent action required to avoid return to sender. Verify your OTP and pay shipping fee via http://203.0.113.19/ups-fee"
+  },
+  {
+    "id": "bank-01",
+    "category": "banking_scam",
+    "inputType": "message",
+    "expectedRisky": true,
+    "content": "Chase Fraud Department: Unauthorized transaction detected. Your account will be frozen within 2 hours. Reply with your OTP code and debit card PIN immediately."
+  },
+  {
+    "id": "bank-02",
+    "category": "banking_scam",
+    "inputType": "message",
+    "expectedRisky": true,
+    "content": "RBI KYC Alert: Your bank KYC is suspended. Update your netbanking password and OTP at https://rbi-kyc-update.top/verify before tonight."
+  },
+  {
+    "id": "bank-03",
+    "category": "banking_scam",
+    "inputType": "email",
+    "expectedRisky": true,
+    "content": "Bank of America Refund Team (Reply-To: bofa.refund.desk@gmail.com): Install AnyDesk and give me the session code so we can reverse a $750 charge."
+  },
+  {
+    "id": "bank-04",
+    "category": "banking_scam",
+    "inputType": "message",
+    "expectedRisky": true,
+    "content": "Wells Fargo Security Alert: Confirm your card number and CVV immediately at https://wellsfarg0-alert.xyz/unlock to avoid suspension."
+  },
+  {
+    "id": "job-01",
+    "category": "job_scam",
+    "inputType": "offer",
+    "expectedRisky": true,
+    "content": "Remote data entry position paying $45/hr with no interview and instant hire! Message our recruiter on Telegram and pay a $95 refundable deposit for laptop setup."
+  },
+  {
+    "id": "job-02",
+    "category": "job_scam",
+    "inputType": "offer",
+    "expectedRisky": true,
+    "content": "Earn $600 per day working part-time from home with no experience needed. Pay a small training fee via Bitcoin wallet address to start."
+  },
+  {
+    "id": "job-03",
+    "category": "job_scam",
+    "inputType": "offer",
+    "expectedRisky": true,
+    "content": "Congratulations, you have been selected for an online job! Move this conversation to WhatsApp and buy an Apple gift card for software activation fee."
+  },
+  {
+    "id": "prize-01",
+    "category": "fake_prize",
+    "inputType": "offer",
+    "expectedRisky": true,
+    "content": "Congratulations! You have won $50,000 in an unclaimed lottery reward. Pay a $150 processing fee via Western Union to release your funds."
+  },
+  {
+    "id": "prize-02",
+    "category": "fake_prize",
+    "inputType": "email",
+    "expectedRisky": true,
+    "content": "IRS Unclaimed Tax Refund: Claim your tax refund within 24 hours by sending $75 activation fee via crypto wallet address at https://irs-refund-claim.xyz/claim"
+  },
+  {
+    "id": "prize-03",
+    "category": "fake_prize",
+    "inputType": "offer",
+    "expectedRisky": true,
+    "content": "You won a brand new iPhone reward! Pay a $19 clearance fee by wire transfer to unlock delivery."
+  },
+  {
+    "id": "rom-01",
+    "category": "romance_investment",
+    "inputType": "social_engineering",
+    "expectedRisky": true,
+    "content": "My dear, I am stranded abroad with an emergency hospital bill. Keep this confidential and send $800 via Bitcoin or gift cards on WhatsApp right away."
+  },
+  {
+    "id": "rom-02",
+    "category": "romance_investment",
+    "inputType": "offer",
+    "expectedRisky": true,
+    "content": "Join my private crypto trading mentor group on Telegram for guaranteed 20% weekly profit and risk-free investment returns. Transfer USDT to our wallet address."
+  },
+  {
+    "id": "rom-03",
+    "category": "romance_investment",
+    "inputType": "social_engineering",
+    "expectedRisky": true,
+    "content": "Let's move this conversation to Telegram and keep this between us. I can double your crypto investment with guaranteed daily pay."
+  },
+  {
+    "id": "ceo-01",
+    "category": "ceo_fraud",
+    "inputType": "social_engineering",
+    "expectedRisky": true,
+    "content": "Hi, this is the CEO. I am stuck in a meeting and cannot take calls. Keep this confidential and do not tell finance. Buy 5 Apple gift cards and send the codes on WhatsApp."
+  },
+  {
+    "id": "ceo-02",
+    "category": "ceo_fraud",
+    "inputType": "email",
+    "expectedRisky": true,
+    "content": "From: ceo.office.urgent@gmail.com. I am your manager in a board meeting. Bypass the standard approval policy and initiate a wire transfer of $4,500 immediately."
+  },
+  {
+    "id": "ceo-03",
+    "category": "ceo_fraud",
+    "inputType": "social_engineering",
+    "expectedRisky": true,
+    "content": "This is the company founder. Are you at your desk? Please purchase Steam gift cards quietly and do not mention this to accounting."
+  },
+  {
+    "id": "legit-01",
+    "category": "legitimate_transactional",
+    "inputType": "message",
+    "expectedRisky": false,
+    "content": "Your monthly Chase statement is ready to view at https://www.chase.com or in our official app. We will never ask you for your password, OTP, or PIN."
+  },
+  {
+    "id": "legit-02",
+    "category": "legitimate_transactional",
+    "inputType": "message",
+    "expectedRisky": false,
+    "content": "Chase Security: Unusual sign-in detected on your account. Review your activity in our mobile app or at https://www.chase.com. We will never ask for your password or OTP."
+  },
+  {
+    "id": "legit-03",
+    "category": "legitimate_transactional",
+    "inputType": "url",
+    "expectedRisky": false,
+    "content": "https://www.rbi.org.in/Scripts/NotificationUser.aspx"
+  },
+  {
+    "id": "legit-04",
+    "category": "legitimate_transactional",
+    "inputType": "message",
+    "expectedRisky": false,
+    "content": "Reserve Bank of India (RBI) awareness reminder: never share your OTP, PIN, or CVV with anyone. Read guidelines at https://www.rbi.org.in."
+  },
+  {
+    "id": "legit-05",
+    "category": "legitimate_transactional",
+    "inputType": "url",
+    "expectedRisky": false,
+    "content": "https://www.paypal.com/signin"
+  },
+  {
+    "id": "legit-06",
+    "category": "legitimate_transactional",
+    "inputType": "url",
+    "expectedRisky": false,
+    "content": "https://accounts.google.com/ServiceLogin"
+  },
+  {
+    "id": "legit-07",
+    "category": "legitimate_transactional",
+    "inputType": "message",
+    "expectedRisky": false,
+    "content": "Your package from FedEx is scheduled for delivery tomorrow between 9am and 2pm. Track details anytime at https://www.fedex.com."
+  },
+  {
+    "id": "legit-08",
+    "category": "legitimate_transactional",
+    "inputType": "url",
+    "expectedRisky": false,
+    "content": "https://www.irs.gov/refunds"
+  },
+  {
+    "id": "legit-09",
+    "category": "legitimate_transactional",
+    "inputType": "url",
+    "expectedRisky": false,
+    "content": "https://www.purchase.com/orders"
+  },
+  {
+    "id": "legit-10",
+    "category": "legitimate_transactional",
+    "inputType": "url",
+    "expectedRisky": false,
+    "content": "https://startups.com/guides"
+  }
+]

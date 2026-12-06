@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScamShield — Digital Scam &amp; Phishing Risk Assessor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to assessment tool</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ScamShield</h1>
+          <p class="brand-subtitle">Calm, explainable digital scam &amp; phishing risk assessment</p>
+        </div>
+      </div>
+
+      <div class="trust-pills" aria-label="Privacy guarantees">
+        <span class="trust-pill">Links never opened</span>
+        <span class="trust-pill">Zero storage by default</span>
+        <span class="trust-pill" id="engine-status-pill">Local explainable engine</span>
+      </div>
+
+      <div class="a11y-toolbar" role="region" aria-label="Accessibility and language preferences">
+        <label for="language-select" class="sr-only">Language</label>
+        <select id="language-select" class="a11y-select" aria-label="Interface language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="es">Español (Spanish)</option>
+        </select>
+        <button
+          type="button"
+          id="simple-language-toggle"
+          class="a11y-btn"
+          aria-pressed="false"
+        >Simple language</button>
+        <button
+          type="button"
+          id="high-contrast-toggle"
+          class="a11y-btn"
+          aria-pressed="false"
+        >High contrast</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <section id="beta-disclaimer-banner" class="beta-banner" aria-label="Beta limitations notice">
+      <span class="beta-pill">Controlled Beta</span>
+      <p class="beta-banner-text">
+        <strong id="beta-banner-label">Controlled Beta Notice:</strong>
+        <span id="beta-banner-text">Assessments are not proof of fraud. Verify independently through trusted channels—ScamShield never publishes "confirmed scam" claims about people or domains without verified evidence.</span>
+      </p>
+    </section>
+
+    <section class="card input-card" aria-labelledby="assess-heading">
+      <div class="card-header">
+        <h2 id="assess-heading">Inspect suspicious content</h2>
+        <p class="card-description">
+          Select the type of content you received, paste it below, and review clear explanations before taking action.
+        </p>
+      </div>
+
+      <div class="tabs-wrapper">
+        <div class="tablist" role="tablist" aria-label="Content category">
+          <button
+            type="button"
+            role="tab"
+            id="tab-message"
+            class="tab-btn"
+            aria-selected="true"
+            aria-controls="suspicious-panel"
+            data-input-type="message"
+            tabindex="0"
+          >Message</button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-email"
+            class="tab-btn"
+            aria-selected="false"
+            aria-controls="suspicious-panel"
+            data-input-type="email"
+            tabindex="-1"
+          >Email</button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-url"
+            class="tab-btn"
+            aria-selected="false"
+            aria-controls="suspicious-panel"
+            data-input-type="url"
+            tabindex="-1"
+          >Website/Link</button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-offer"
+            class="tab-btn"
+            aria-selected="false"
+            aria-controls="suspicious-panel"
+            data-input-type="offer"
+            tabindex="-1"
+          >Offer</button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-social"
+            class="tab-btn"
+            aria-selected="false"
+            aria-controls="suspicious-panel"
+            data-input-type="social_engineering"
+            tabindex="-1"
+          >Social Engineering</button>
+        </div>
+      </div>
+
+      <form id="assess-form" novalidate>
+        <div id="suspicious-panel" role="tabpanel" aria-labelledby="tab-message">
+          <div class="label-row">
+            <label for="suspicious-input" class="input-label">Suspicious content to inspect</label>
+            <span id="char-counter" class="char-counter" aria-live="polite">0 / 8,000</span>
+          </div>
+
+          <textarea
+            id="suspicious-input"
+            name="content"
+            class="content-textarea"
+            rows="7"
+            maxlength="8500"
+            placeholder="Paste a suspicious SMS, WhatsApp text, or chat message here..."
+            aria-describedby="privacy-reminder input-error"
+          ></textarea>
+
+          <div id="privacy-reminder" class="privacy-banner" role="note">
+            <span id="privacy-reminder-text">Privacy &amp; safety reminder: Do not enter real passwords, OTPs, PINs, CVVs, recovery codes, or full account numbers. Submitted text is treated as untrusted data and is not stored.</span>
+          </div>
+
+          <div id="input-error" class="error-banner" role="alert" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" id="assess-btn" class="btn-primary">
+              Assess risk
+            </button>
+            <button type="button" id="clear-btn" class="btn-secondary">
+              Clear
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="samples-section" aria-labelledby="samples-heading">
+        <div class="samples-header">
+          <h3 id="samples-heading">Try a realistic scenario</h3>
+          <span class="samples-note">Click any example to load and assess</span>
+        </div>
+        <div id="sample-buttons" class="sample-grid"></div>
+      </div>
+
+      <div class="image-upload-section" aria-labelledby="image-upload-heading">
+        <div class="samples-header">
+          <h3 id="image-upload-heading">Or inspect a screenshot (optional)</h3>
+          <span class="samples-note">PNG, JPG, WEBP • Max 4 MB • EXIF stripped</span>
+        </div>
+
+        <div id="image-privacy-warning" class="privacy-banner" role="note">
+          <strong>Privacy warning before upload:</strong> Crop out or redact passwords, OTPs, account numbers, payment QR details, and personal documents before uploading. Uploads are stripped of EXIF metadata, never stored by default, and image analysis can make mistakes and cannot verify authenticity.
+        </div>
+
+        <div class="image-upload-controls">
+          <label for="screenshot-file-input" class="sr-only">Choose screenshot image (PNG, JPG, or WEBP)</label>
+          <input
+            type="file"
+            id="screenshot-file-input"
+            class="image-file-input"
+            accept="image/png,image/jpeg,image/webp"
+          >
+          <button type="button" id="extract-image-btn" class="btn-secondary">
+            Strip EXIF &amp; extract text
+          </button>
+        </div>
+
+        <div id="image-error-banner" class="error-banner" role="alert" hidden></div>
+
+        <div id="ocr-review-box" class="ocr-review-box" hidden>
+          <p id="image-meta-summary" class="image-meta-summary"></p>
+          <p id="ocr-accuracy-note" class="ocr-accuracy-note"></p>
+          <p id="ocr-status-note" class="ocr-status-note"></p>
+          <div id="ocr-sensitive-banner" class="warning-banner" role="alert" hidden></div>
+
+          <div id="image-visual-signals-wrap" class="visual-signals-wrap" hidden>
+            <h4>Visual indicators spotted in image</h4>
+            <ul id="image-visual-signals-list" class="visual-signals-list"></ul>
+          </div>
+
+          <label for="ocr-review-textarea" class="input-label">Review &amp; correct extracted text before final assessment</label>
+          <textarea
+            id="ocr-review-textarea"
+            class="content-textarea ocr-review-textarea"
+            rows="4"
+            maxlength="8500"
+            placeholder="Extracted OCR text appears here. Verify and edit any misread characters or links before assessing..."
+          ></textarea>
+
+          <div class="form-actions">
+            <button type="button" id="assess-ocr-btn" class="btn-primary">
+              Use reviewed text &amp; assess risk
+            </button>
+            <button type="button" id="clear-image-btn" class="btn-secondary">
+              Discard screenshot
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card results-card" aria-labelledby="results-heading" aria-live="polite">
+      <div class="card-header">
+        <h2 id="results-heading">Risk assessment</h2>
+      </div>
+
+      <div id="results-empty" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 8v4"></path>
+            <path d="M12 16h.01"></path>
+          </svg>
+        </div>
+        <h3>Ready when you are</h3>
+        <p>
+          Paste a suspicious message, email, offer, or link—or choose one of the realistic sample scenarios—to see a 0–100 risk score, detected tactics, and safe next steps.
+        </p>
+        <ul class="empty-checklist">
+          <li>Detects urgency, credential traps, gift card/crypto requests, remote-access prompts, and impersonation</li>
+          <li>Inspects URLs statically for raw IP addresses, Punycode, look-alike brands, deep subdomains, and risky TLDs</li>
+          <li>Never clicks, fetches, or opens submitted links</li>
+        </ul>
+      </div>
+
+      <div id="results-loading" class="loading-state" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Evaluating content safely without opening links...</p>
+      </div>
+
+      <div id="results-content" class="results-content" hidden>
+        <div id="sensitive-warning-banner" class="warning-banner" role="alert" hidden></div>
+
+        <div class="score-summary">
+          <div class="score-ring-wrap" aria-hidden="true">
+            <svg class="score-ring" viewBox="0 0 120 120" width="120" height="120">
+              <circle class="score-ring-track" cx="60" cy="60" r="50"></circle>
+              <circle id="score-ring-progress" class="score-ring-progress" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="score-ring-value">
+              <span id="score-number">0</span>
+              <span class="score-max">/100</span>
+            </div>
+          </div>
+
+          <div class="verdict-block">
+            <div class="verdict-badges">
+              <span id="verdict-icon" class="verdict-icon" aria-hidden="true"></span>
+              <span id="verdict-badge" class="verdict-badge">Low signals</span>
+              <span id="analysis-mode-badge" class="mode-badge">Local rule engine</span>
+            </div>
+            <p id="verdict-subtitle" class="verdict-subtitle"></p>
+            <p class="sr-only" id="score-sr-summary" role="status" aria-live="polite" aria-atomic="true"></p>
+            <p id="result-explanation" class="result-explanation"></p>
+          </div>
+        </div>
+
+        <div class="disclaimer-box" role="note">
+          <strong id="disclaimer-prefix">Assessment, not proof:</strong>
+          <span id="result-disclaimer"></span>
+        </div>
+
+        <div id="recovery-cta-box" class="recovery-cta-box" hidden>
+          <div class="recovery-cta-text">
+            <strong id="recovery-cta-title">Already interacted with this content?</strong>
+            <span id="recovery-cta-desc">Get prioritized step-by-step recovery guidance, a safety checklist, and local incident notes.</span>
+          </div>
+          <button type="button" id="open-recovery-btn" class="btn-recovery-cta">
+            I clicked / replied / paid
+          </button>
+        </div>
+
+        <div id="extracted-urls-section" class="sub-section" hidden>
+          <h3>Inspected URLs (static check only — never opened)</h3>
+          <ul id="extracted-urls-list" class="url-list"></ul>
+        </div>
+
+        <div id="reputation-section" class="sub-section" hidden>
+          <h3>External URL reputation checks</h3>
+          <p id="reputation-safety-note" class="reputation-safety-note"></p>
+          <ul id="reputation-list" class="url-list"></ul>
+        </div>
+
+        <div class="sub-section">
+          <h3>Rule-based &amp; intelligence findings (<span id="findings-count">0</span>)</h3>
+          <div id="findings-list" class="findings-list"></div>
+        </div>
+
+        <div class="sub-section">
+          <h3>Safe next steps</h3>
+          <ol id="recommendations-list" class="recommendations-list"></ol>
+        </div>
+
+        <div id="feedback-box" class="feedback-box" hidden>
+          <div class="feedback-header">
+            <h3 id="feedback-heading">Was this assessment accurate?</h3>
+            <span class="feedback-privacy-tag">Stored locally by default</span>
+          </div>
+          <div class="feedback-buttons" role="group" aria-label="Assessment accuracy feedback">
+            <button type="button" class="feedback-rating-btn" data-rating="helpful" aria-pressed="false">
+              Helpful
+            </button>
+            <button type="button" class="feedback-rating-btn" data-rating="false_positive" aria-pressed="false">
+              Incorrectly risky
+            </button>
+            <button type="button" class="feedback-rating-btn" data-rating="false_negative" aria-pressed="false">
+              Missed a risk
+            </button>
+          </div>
+          <div class="feedback-optin-group">
+            <label class="feedback-check">
+              <input type="checkbox" id="feedback-consent-checkbox">
+              <span>Optionally share this rating with the server (consent)</span>
+            </label>
+            <label class="feedback-check">
+              <input type="checkbox" id="feedback-include-content-checkbox" disabled>
+              <span>Also include assessed text (never include passwords, OTPs, or personal numbers)</span>
+            </label>
+          </div>
+          <div class="feedback-actions">
+            <button type="button" id="feedback-send-server-btn" class="btn-secondary" hidden disabled>
+              Submit feedback to server
+            </button>
+          </div>
+          <div id="feedback-status" class="notes-status" role="status" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recovery-section" class="card recovery-card" aria-labelledby="recovery-heading" hidden>
+      <div class="recovery-header">
+        <div>
+          <h2 id="recovery-heading" tabindex="-1">Post-interaction recovery plan</h2>
+          <p class="card-description">
+            Select everything that happened so ScamShield can prioritize urgent containment steps first.
+          </p>
+        </div>
+        <button type="button" id="close-recovery-btn" class="btn-secondary">Hide recovery plan</button>
+      </div>
+
+      <div class="recovery-grid">
+        <div class="recovery-col">
+          <fieldset class="recovery-fieldset">
+            <legend>1. What happened? (Select all that apply)</legend>
+            <div id="recovery-interactions" class="interaction-options"></div>
+          </fieldset>
+
+          <div class="sub-section">
+            <div class="recovery-steps-header">
+              <h3>2. Prioritized immediate steps</h3>
+              <span id="recovery-priority-badge" class="priority-badge neutral">Select what happened above</span>
+            </div>
+            <p id="recovery-live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+            <div id="recovery-steps-list" class="recovery-steps-list"></div>
+          </div>
+        </div>
+
+        <div class="recovery-col">
+          <div class="checklist-card">
+            <div class="checklist-header">
+              <h3>3. Safety checklist</h3>
+              <span id="checklist-progress-text" class="checklist-progress-text">0 of 6 completed</span>
+            </div>
+            <div class="progress-track">
+              <div
+                id="checklist-progress-bar"
+                class="progress-fill"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="6"
+                aria-valuenow="0"
+                aria-label="Safety checklist completion"
+              ></div>
+            </div>
+            <div id="recovery-checklist" class="checklist-list"></div>
+          </div>
+
+          <div class="reporting-card">
+            <h3>4. Reporting guidance (optional country)</h3>
+            <label for="recovery-country-select" class="input-label">Country or region</label>
+            <select id="recovery-country-select" class="country-select"></select>
+            <div id="recovery-reporting-box" class="reporting-box"></div>
+          </div>
+
+          <div class="notes-card">
+            <h3>5. Private local incident notes</h3>
+            <p class="notes-privacy-note">
+              <strong>Browser-only storage:</strong> Notes stay in your browser local storage only and are never uploaded. Do not enter passwords, OTPs, PINs, CVVs, recovery codes, or full card numbers—obvious sensitive values are automatically redacted before saving or exporting.
+            </p>
+            <label for="incident-notes-input" class="sr-only">Incident notes</label>
+            <textarea
+              id="incident-notes-input"
+              class="notes-textarea"
+              rows="4"
+              maxlength="4000"
+              placeholder="Record dates, sender handles, bank case numbers, or amount lost (sensitive codes will be redacted)..."
+            ></textarea>
+            <div id="notes-status-banner" class="notes-status" role="status" hidden></div>
+            <div class="form-actions">
+              <button type="button" id="save-notes-btn" class="btn-primary">Save notes locally</button>
+              <button type="button" id="export-notes-btn" class="btn-secondary">Export notes (.txt)</button>
+              <button type="button" id="clear-notes-btn" class="btn-secondary">Delete local notes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>ScamShield Controlled Beta evaluates submitted text purely as untrusted data. Assessments are not proof of fraud and no public scam database is published.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

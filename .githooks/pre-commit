@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+echo "[ScamShield pre-commit] Running lint, formatting check, typecheck, security check, unit/integration tests, and evaluation..."
+npm run lint
+npm run format:check
+npm run typecheck
+npm run check:security
+npm test
+npm run evaluate

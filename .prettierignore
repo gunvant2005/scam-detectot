@@ -1,0 +1,12 @@
+node_modules/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+evaluation/dataset.json
+docs/
+THREAT_MODEL.md
+DEPLOYMENT.md
+README.md
+public/styles.css
+public/index.html
